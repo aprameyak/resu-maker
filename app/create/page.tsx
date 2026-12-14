@@ -209,7 +209,10 @@ export default function CreatePage() {
                 Back to Templates
               </button>
               <button
-                onClick={() => router.push('/preview')}
+                onClick={() => {
+                  sessionStorage.setItem('resumaker-preview', JSON.stringify(sections));
+                  router.push('/preview');
+                }}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
