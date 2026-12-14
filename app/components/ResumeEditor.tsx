@@ -70,6 +70,9 @@ const ResumeEditor: React.FC<ResumeEditorProps> = ({ sections, onUpdate, onAdd, 
               gap: '8px'
             }}>
               <button
+                type="button"
+                aria-label={`Suggest edits for ${section.title}`}
+                aria-expanded={activeSection?.id === section.id}
                 onClick={() => handleSectionClick(section)}
                 style={{
                   padding: '8px',
@@ -101,6 +104,7 @@ const ResumeEditor: React.FC<ResumeEditorProps> = ({ sections, onUpdate, onAdd, 
           </div>
           <textarea
             value={section.content}
+            onFocus={() => handleSectionClick(section)}
             onChange={(e) => handleContentChange(section, e.target.value)}
             style={{
               width: '100%',
