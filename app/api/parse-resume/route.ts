@@ -4,8 +4,10 @@ import { z } from 'zod';
 import { ENV_VARS, API_RESPONSE } from '../../constants';
 
 // Validate request body schema
+const maxContentLength = Number(ENV_VARS.NEXT_PUBLIC_MAX_CONTENT_LENGTH) || 5000;
+
 const requestSchema = z.object({
-  content: z.string().trim().min(1, "Resume content is required")
+  content: z.string().trim().min(1, "Resume content is required").max(maxContentLength, `Resume content must be ${maxContentLength} characters or fewer`)
 });
 
 // Validate the LLM response shape so malformed output never reaches the client.
@@ -237,10 +239,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
   } catch (error) {
     console.error('Error parsing resume:', error);
+    const malformed = error instanceof SyntaxError || error instanceof z.ZodError;
     return NextResponse.json(
       { 
         status: API_RESPONSE.ERROR,
-        error: 'Failed to parse resume'
+        error: malformed ? 'Resume parser returned an unexpected format' : 'Failed to parse resume'
       },
       { status: 500 }
     );
