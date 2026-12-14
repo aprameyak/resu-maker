@@ -63,6 +63,7 @@
     "effect": "3.22.1",
     "@node-minify/terser": {
       "terser": "^5.51.3"
-    }
+    },
+    "css-what": "8.1.0"
   }
 }
