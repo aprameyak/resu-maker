@@ -49,12 +49,24 @@ npm install
 npm run setup        # writes .env.local from a template with a generated JWT_SECRET
 ```
 
-Edit `.env.local` and set these variables:
+Edit `.env.local` and set these variables. Dummy values:
 
-- Required: `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_AI_API_KEY`
+```bash
+DATABASE_URL="postgresql://username:password@host/database?sslmode=require"
+JWT_SECRET="replace-with-a-secret-of-at-least-32-characters"
+GOOGLE_AI_API_KEY="your_google_ai_api_key_here"
+NEXT_PUBLIC_APP_URL="http://localhost:3001"
+JWT_EXPIRES_IN="7d"
+NEXT_PUBLIC_MAX_REQUESTS_PER_MINUTE="10"
+NEXT_PUBLIC_MAX_CONTENT_LENGTH="5000"
+```
+
+- Required: `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_AI_API_KEY`. `JWT_SECRET` is read by `lib/auth.ts`, and `scripts/setup-env.js` writes a generated secret into `.env.local`.
 - Optional: `NEXT_PUBLIC_APP_URL`, `JWT_EXPIRES_IN`, `NEXT_PUBLIC_MAX_REQUESTS_PER_MINUTE` (default 10), `NEXT_PUBLIC_MAX_CONTENT_LENGTH`
 
 `env.example` also lists Google OAuth, Redis, analytics, and Sentry variables. The current code does not read them.
+
+Prisma uses SQLite locally (`file:./dev.db` in `prisma/schema.prisma`). On Cloudflare, `lib/database.ts` opens the D1 binding `DB` from `wrangler.jsonc` through `@prisma/adapter-d1`.
 
 The Prisma CLI reads `.env`, not `.env.local`. Put `DATABASE_URL` in `.env` as well, or export it, before you create the tables:
 
