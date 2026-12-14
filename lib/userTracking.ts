@@ -1,6 +1,3 @@
-// Simple stub functions for user tracking (no database backend)
-// These functions provide the same interface but don't actually persist data
-
 interface UserStats {
   resumeCount: number;
   actionCounts: Record<string, number>;
@@ -13,27 +10,31 @@ interface UserProfile {
   updated_at: string;
 }
 
-// Track user actions for analytics
 export async function trackUserAction(userId: string, action: string, metadata: Record<string, any> = {}): Promise<void> {
   try {
-    console.log('User action tracked:', { userId, action, metadata, timestamp: new Date().toISOString() })
-    return Promise.resolve()
+    const response = await fetch('/api/user-actions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, action, metadata }),
+    });
+    if (!response.ok) {
+      console.error('Error tracking user action:', response.status);
+    }
   } catch (error) {
-    console.error('Error tracking user action:', error)
+    console.error('Error tracking user action:', error);
   }
 }
 
-// Get user statistics
 export async function getUserStats(userId: string): Promise<UserStats> {
   try {
-    return {
-      resumeCount: 0,
-      actionCounts: {},
-      totalActions: 0
+    const response = await fetch(`/api/user-actions?userId=${encodeURIComponent(userId)}`);
+    if (!response.ok) {
+      return { resumeCount: 0, actionCounts: {}, totalActions: 0 };
     }
+    return await response.json();
   } catch (error) {
-    console.error('Error getting user stats:', error)
-    return { resumeCount: 0, actionCounts: {}, totalActions: 0 }
+    console.error('Error getting user stats:', error);
+    return { resumeCount: 0, actionCounts: {}, totalActions: 0 };
   }
 }
 
