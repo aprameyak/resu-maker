@@ -43,7 +43,7 @@ export async function POST(request: Request): Promise<NextResponse<GenerateRespo
     }
 
     // Parse and validate request body
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const validatedData = requestSchema.safeParse(body);
 
     if (!validatedData.success) {
