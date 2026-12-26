@@ -48,7 +48,7 @@ const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     // Parse and validate request body
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const validatedData = requestSchema.safeParse(body);
 
     if (!validatedData.success) {

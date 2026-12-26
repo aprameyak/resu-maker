@@ -3,7 +3,7 @@ import { prisma } from '@/lib/database';
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
     const action = typeof body?.action === 'string' ? body.action.trim() : '';
     if (!userId || !action) {
