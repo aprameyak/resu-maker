@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import ResumeEditor from '../components/ResumeEditor';
 import ResumeTemplates from '../components/ResumeTemplates';
+import JobDescriptionAnalyzer from '../components/JobDescriptionAnalyzer';
+import ResumeExporter from '../components/ResumeExporter';
 import { SECTION_TYPES, SectionType } from '../constants';
 import { FiHelpCircle, FiArrowLeft, FiEye } from 'react-icons/fi';
 
@@ -31,6 +33,7 @@ export default function CreatePage() {
     }
   ]);
   const [showHelp, setShowHelp] = useState<boolean>(false);
+  const [keywords, setKeywords] = useState<string[]>([]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -181,6 +184,16 @@ export default function CreatePage() {
               onAdd={handleAdd}
               onDelete={handleDelete}
             />
+            <div style={{ marginTop: '48px' }}>
+              <JobDescriptionAnalyzer
+                onAnalyze={(analysis) => setKeywords(Array.from(new Set(Object.values(analysis).flat())))}
+              />
+              {keywords.length > 0 && (
+                <p style={{ marginTop: '16px', color: '#374151', lineHeight: '1.6' }}>
+                  <strong>Keywords to include:</strong> {keywords.join(', ')}
+                </p>
+              )}
+            </div>
             <div style={{
               marginTop: '48px',
               display: 'flex',
@@ -231,6 +244,7 @@ export default function CreatePage() {
                 <FiEye style={{ marginRight: '8px', width: '20px', height: '20px' }} />
                 Preview & Export
               </button>
+              <ResumeExporter sections={sections} />
             </div>
           </>
         )}
