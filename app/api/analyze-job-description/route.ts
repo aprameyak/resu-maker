@@ -61,7 +61,7 @@ Only respond with the JSON object, no other text.`;
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const analysis: JobAnalysis = JSON.parse(response.text());
+    const analysis: JobAnalysis = JSON.parse(response.text().replace(/^\s*```(?:json)?|```\s*$/g, ''));
 
     return NextResponse.json({
       status: API_RESPONSE.SUCCESS,
