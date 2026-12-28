@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { z } from 'zod';
 import { ENV_VARS, API_RESPONSE } from '../../constants';
+import { complete } from '../../lib/llm';
 
 // Validate request body schema
 const maxContentLength = Number(ENV_VARS.NEXT_PUBLIC_MAX_CONTENT_LENGTH) || 5000;
@@ -165,8 +165,6 @@ interface ParsedResume {
   projects: Project[];
 }
 
-const genAI = new GoogleGenerativeAI(ENV_VARS.GOOGLE_AI_API_KEY || '');
-const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -229,9 +227,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     Only respond with the JSON object, no other text.`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const parsed: ParsedResume = parsedResumeSchema.parse(extractJson(response.text()));
+    const text = await complete(prompt);
+    const parsed: ParsedResume = parsedResumeSchema.parse(extractJson(text));
 
     return NextResponse.json({
       status: API_RESPONSE.SUCCESS,

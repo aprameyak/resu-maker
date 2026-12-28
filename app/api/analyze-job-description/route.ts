@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { z } from 'zod';
 import { ENV_VARS, API_RESPONSE } from '../../constants';
+import { complete } from '../../lib/llm';
 
 // Validate request body schema
 const requestSchema = z.object({
@@ -15,8 +15,6 @@ interface JobAnalysis {
   industry: string[];
 }
 
-const genAI = new GoogleGenerativeAI(ENV_VARS.GOOGLE_AI_API_KEY || '');
-const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -59,9 +57,8 @@ Format the response as a JSON object with these exact keys:
 
 Only respond with the JSON object, no other text.`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const analysis: JobAnalysis = JSON.parse(response.text().replace(/^\s*```(?:json)?|```\s*$/g, ''));
+    const text = await complete(prompt);
+    const analysis: JobAnalysis = JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, ''));
 
     return NextResponse.json({
       status: API_RESPONSE.SUCCESS,
