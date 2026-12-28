@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { z } from 'zod';
 import { ENV_VARS, API_RESPONSE } from '../../constants';
+import { complete } from '../../lib/llm';
 import { rateLimit, getRateLimitHeaders } from '../../lib/rate-limiter';
 
 // Validate request body schema
@@ -23,8 +23,6 @@ interface GenerateResponse {
   error?: string;
 }
 
-const genAI = new GoogleGenerativeAI(ENV_VARS.GOOGLE_AI_API_KEY || '');
-const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
 export async function POST(request: Request): Promise<NextResponse<GenerateResponse>> {
   try {
@@ -74,9 +72,7 @@ export async function POST(request: Request): Promise<NextResponse<GenerateRespo
 
     Return an array of 2-3 such suggestions, focusing on the most impactful improvements.`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
+    const text = await complete(prompt);
     
     // Parse the response text as JSON array of suggestions
     let suggestions: Suggestion[];

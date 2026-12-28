@@ -15,7 +15,6 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.2.0",
     "@opennextjs/cloudflare": "^1.20.17",
     "@prisma/adapter-d1": "^6.19.3",
     "@prisma/client": "^6.19.3",
@@ -37,7 +36,11 @@
     "react-icons": "^5.0.1",
     "redis": "^4.6.13",
     "wrangler": "^4.164.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@strands-agents/sdk": "^1.30.0",
+    "@google/genai": "^2.6.0",
+    "openai": "^6.9.0",
+    "@anthropic-ai/sdk": "^1.25.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.34.0",

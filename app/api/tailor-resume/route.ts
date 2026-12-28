@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { z } from 'zod';
 import { ENV_VARS, API_RESPONSE } from '../../constants';
+import { complete } from '../../lib/llm';
 
 const requestSchema = z.object({
   resume: z.string().trim().min(1, 'Resume content is required'),
@@ -18,8 +18,6 @@ function extractJson(text: string): unknown {
   return JSON.parse(fenced ? fenced[1] : trimmed);
 }
 
-const genAI = new GoogleGenerativeAI(ENV_VARS.GOOGLE_AI_API_KEY || '');
-const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -66,9 +64,8 @@ Respond with a JSON object of this shape:
   "tailoredResume": "the tailored resume text"
 }`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const parsed = tailoredSchema.parse(extractJson(response.text()));
+    const text = await complete(prompt);
+    const parsed = tailoredSchema.parse(extractJson(text));
 
     return NextResponse.json({
       status: API_RESPONSE.SUCCESS,

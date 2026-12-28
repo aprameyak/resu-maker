@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { z } from 'zod';
 import { ENV_VARS, API_RESPONSE } from '../../constants';
+import { complete } from '../../lib/llm';
 
 // Move API key check to initialization
 if (!ENV_VARS.GOOGLE_AI_API_KEY) {
   console.error('GOOGLE_AI_API_KEY is not configured in environment variables');
 }
-
-const genAI = new GoogleGenerativeAI(ENV_VARS.GOOGLE_AI_API_KEY || '');
 
 // Validate request body schema
 const requestSchema = z.object({
@@ -45,8 +43,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const { section, content } = validatedData.data;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
-    
     const prompt = `Analyze this resume ${section} content and provide specific improvements. For each suggestion, provide:
     1. The original text that needs improvement
     2. A suggested replacement
@@ -66,9 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     Return an array of 2-3 such suggestions, focusing on the most impactful improvements.`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
+    const text = await complete(prompt);
     
     // Parse the response text as JSON array of suggestions
     let suggestions: Suggestion[];
