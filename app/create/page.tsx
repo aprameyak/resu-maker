@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import ResumeEditor from '../components/ResumeEditor';
@@ -34,12 +34,50 @@ export default function CreatePage() {
   ]);
   const [showHelp, setShowHelp] = useState<boolean>(false);
   const [keywords, setKeywords] = useState<string[]>([]);
+  const [resumeId, setResumeId] = useState<string | null>(null);
+  const [resumeLoaded, setResumeLoaded] = useState<boolean>(false);
+  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/auth');
     }
   }, [user, loading, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    fetch(`/api/resumes?userId=${encodeURIComponent(user.id)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.resume?.content?.length) {
+          setSections(data.resume.content);
+          setResumeId(data.resume.id);
+          setShowTemplates(false);
+        }
+      })
+      .catch((error) => console.error('Error loading saved resume:', error))
+      .finally(() => setResumeLoaded(true));
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || !resumeLoaded) return;
+    if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    saveTimeout.current = setTimeout(() => {
+      fetch('/api/resumes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: resumeId, userId: user.id, sections }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.resume?.id && !resumeId) setResumeId(data.resume.id);
+        })
+        .catch((error) => console.error('Error saving resume:', error));
+    }, 1000);
+    return () => {
+      if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    };
+  }, [sections, user, resumeLoaded, resumeId]);
 
   const handleSelectTemplate = (templateSections: Section[]) => {
     setSections(templateSections);
