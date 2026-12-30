@@ -1,7 +1,25 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "resumaker",
-  "main": ".open-next/worker.js",
+  "main": "edge.mjs",
+  "ratelimits": [
+    {
+      "name": "AI_LIMIT",
+      "namespace_id": "47102",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "AI_TOTAL",
+      "namespace_id": "47103",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "d1_databases": [{ "binding": "DB", "database_name": "resumaker-db", "database_id": "4fe12173-3b76-4e70-9f9e-01c0107e5fea" }],
