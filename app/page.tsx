@@ -1,12 +1,26 @@
 import Link from 'next/link';
 import { FiFileText, FiUpload, FiTarget, FiStar, FiZap, FiShield } from 'react-icons/fi';
 
+export const metadata = { alternates: { canonical: "https://resumaker.aprameyakannan.com/" } };
+
 export default function Home() {
   return (
     <div style={{
       minHeight: '100vh',
       background: 'linear-gradient(135deg, #eff6ff 0%, #ffffff 50%, #eef2ff 100%)'
     }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "ResuMaker",
+            url: "https://resumaker.aprameyakannan.com/",
+            description: "Edit a resume and compare it with a job description.",
+          }),
+        }}
+      />
       {/* Hero Section */}
       <div style={{ position: 'relative', overflow: 'hidden' }}>
         <div style={{
