@@ -25,30 +25,3 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Failed to save user action' }, { status: 500 });
   }
 }
-
-export async function GET(request: NextRequest): Promise<NextResponse> {
-  try {
-    const session = await getServerSession(authOptions);
-    const userId = (session?.user as { id?: string } | undefined)?.id;
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    const actions = await prisma.userAction.findMany({
-      where: { userId },
-      orderBy: { createdAt: 'desc' },
-    });
-    const actionCounts: Record<string, number> = {};
-    for (const item of actions) {
-      actionCounts[item.action] = (actionCounts[item.action] || 0) + 1;
-    }
-    const resumeCount = await prisma.resume.count({ where: { userId } });
-    return NextResponse.json({
-      resumeCount,
-      actionCounts,
-      totalActions: actions.length,
-    });
-  } catch (error) {
-    console.error('Error loading user actions:', error);
-    return NextResponse.json({ resumeCount: 0, actionCounts: {}, totalActions: 0 });
-  }
-}
