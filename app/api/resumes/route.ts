@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/database';
+import { authOptions } from '@/lib/authOptions';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    const userId = request.nextUrl.searchParams.get('userId')?.trim() || '';
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | undefined)?.id;
     if (!userId) {
-      return NextResponse.json({ error: 'userId is required' }, { status: 400 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const resume = await prisma.resume.findFirst({
       where: { userId },
@@ -20,15 +23,27 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json().catch(() => null);
-    const userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
     const sections = body?.sections;
-    if (!userId || !Array.isArray(sections)) {
-      return NextResponse.json({ error: 'userId and sections are required' }, { status: 400 });
+    if (!Array.isArray(sections)) {
+      return NextResponse.json({ error: 'sections is required' }, { status: 400 });
     }
     const title = typeof body?.title === 'string' ? body.title : 'Untitled Resume';
     const template = typeof body?.template === 'string' ? body.template : 'modern';
     const resumeId = typeof body?.id === 'string' ? body.id : undefined;
+
+    if (resumeId) {
+      const existing = await prisma.resume.findUnique({ where: { id: resumeId } });
+      if (!existing || existing.userId !== userId) {
+        return NextResponse.json({ error: 'Not found' }, { status: 404 });
+      }
+    }
 
     const resume = resumeId
       ? await prisma.resume.update({

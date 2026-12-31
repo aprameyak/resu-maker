@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/database';
+import { authOptions } from '@/lib/authOptions';
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const body = await request.json().catch(() => null);
-    const userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
     const action = typeof body?.action === 'string' ? body.action.trim() : '';
-    if (!userId || !action) {
-      return NextResponse.json({ error: 'userId and action are required' }, { status: 400 });
+    if (!action) {
+      return NextResponse.json({ error: 'action is required' }, { status: 400 });
     }
     const metadata = body?.metadata && typeof body.metadata === 'object' ? body.metadata : {};
     const record = await prisma.userAction.create({
@@ -22,9 +28,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    const userId = request.nextUrl.searchParams.get('userId')?.trim() || '';
+    const session = await getServerSession(authOptions);
+    const userId = (session?.user as { id?: string } | undefined)?.id;
     if (!userId) {
-      return NextResponse.json({ error: 'userId is required' }, { status: 400 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const actions = await prisma.userAction.findMany({
       where: { userId },

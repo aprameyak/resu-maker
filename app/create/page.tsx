@@ -46,7 +46,7 @@ export default function CreatePage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`/api/resumes?userId=${encodeURIComponent(user.id)}`)
+    fetch('/api/resumes')
       .then((res) => res.json())
       .then((data) => {
         if (data?.resume?.content?.length) {
@@ -66,7 +66,7 @@ export default function CreatePage() {
       fetch('/api/resumes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: resumeId, userId: user.id, sections }),
+        body: JSON.stringify({ id: resumeId, sections }),
       })
         .then((res) => res.json())
         .then((data) => {

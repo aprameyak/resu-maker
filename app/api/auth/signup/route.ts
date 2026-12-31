@@ -6,7 +6,6 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password, name } = await request.json()
 
-    // Validate input
     if (!email || !password) {
       return NextResponse.json(
         { error: 'Email and password are required' },
@@ -21,7 +20,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email }
     })
@@ -33,10 +31,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Hash password
     const hashedPassword = await auth.hashPassword(password)
 
-    // Create user
     const user = await prisma.user.create({
       data: {
         email,
@@ -51,16 +47,6 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    // Generate JWT token
-    const token = auth.generateToken({
-      userId: user.id,
-      email: user.email
-    })
-
-    // Create session
-    await auth.createSession(user.id, token)
-
-    // Track user action
     await prisma.userAction.create({
       data: {
         userId: user.id,
@@ -69,14 +55,11 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    return NextResponse.json({
-      user,
-      token
-    })
+    return NextResponse.json({ user })
 
   } catch (error) {
     console.error('Signup error:', error)
-    
+
     if (error instanceof AuthError) {
       return NextResponse.json(
         { error: error.message },
